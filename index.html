@@ -98,7 +98,17 @@
     ? location.origin + "/functions/v1/legacy-access"
     : "https://zwitjkrmzkvrektahuml.supabase.co/functions/v1/legacy-access";
   const $ = (id) => document.getElementById(id);
-  const el = (tag, attrs = {}, ...kids) => {
+  // Memory downloads (each memory's files and text, and Download Everything Shared) are offered on computers only.
+  // Phones: the browser says it is mobile, a phone user agent, or a touch screen whose short side is phone-sized
+  // (also catches "desktop site" mode). Tablets count as computers. Viewing is unchanged everywhere; the server still
+  // checks every request.
+  const PHONE = (() => {
+    try { if (navigator.userAgentData && navigator.userAgentData.mobile === true) return true; } catch (_) {}
+    if (/iPhone|iPod|Android.+Mobile|Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(navigator.userAgent || "")) return true;
+    try { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 500; } catch (_) { return false; }
+  })();
+  const DESKTOP_ONLY = "Downloads aren't available on phones. To download memories, or everything shared with you, open the private link from your DayCasion email in a web browser on a desktop or laptop computer.";
+  const el =(tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
       if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
@@ -260,6 +270,7 @@
     if (d.access_level !== "full_access" || !d.profiles.length) return;
     $("materials").classList.remove("hidden");
     $("owner-name").textContent = d.subject_name;
+    if (PHONE && !$("phone-note")) $("profiles").before(el("p", { class: "muted no-print", id: "phone-note", text: DESKTOP_ONLY }));
     const tabs = [];
     if (d.materials.some((x) => ["memories", "photos", "videos", "voice"].includes(x))) tabs.push(["memories", "Memories"]);
     if (d.materials.includes("life_story")) tabs.push(["life_story", "Life Story"]);
@@ -287,7 +298,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
   function downloadButton(mediaId) {
-    const b = el("button", { class: "small no-print", text: "Download", onclick: async () => {
+    if (PHONE) return null; // computers only (see PHONE)
+    const b =el("button", { class: "small no-print", text: "Download", onclick: async () => {
       b.disabled = true;
       try { const r = await call("media_download", { media_id: mediaId }); startDownload(r.url); }
       catch (err) { if (err.code === "link_expired" || err.code === "invalid_link") return handle(err); b.textContent = "Not available"; return; }
@@ -334,7 +346,7 @@
       const r = await call("memories", { profile_id: current.profile, offset: current.offset });
       const items = r.items.map((it) => {
         const media = it.media.map(mediaNode).filter(Boolean);
-        const textButton = (it.title || it.body) ? el("button", { class: "small no-print", text: "Download text", onclick: () => {
+        const textButton = !PHONE && (it.title || it.body) ? el("button", { class: "small no-print", text: "Download text", onclick: () => {
           const name = ((it.date || "Undated") + " - " + (it.title || "Memory")).replace(/[^\p{L}\p{N} .,'-]/gu, "").slice(0, 80).trim() + ".txt";
           saveText(name, [it.title || "", it.date || "", "", it.body || ""].join("\n").trim() + "\n");
         } }) : null;
@@ -375,6 +387,7 @@
     if (d.access_level !== "full_access" || !d.profiles.length) return;
     $("everything").classList.remove("hidden");
     $("ev-name").textContent = d.subject_name;
+    if (PHONE) { $("ev-body").replaceChildren(el("p", { id: "ev-desktop-only", text: DESKTOP_ONLY })); return; }
     loadEverything();
   }
   async function loadEverything() {
