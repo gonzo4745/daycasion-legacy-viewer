@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://zwitjkrmzkvrektahuml.supabase.co 'self'; img-src https://zwitjkrmzkvrektahuml.supabase.co blob: data:; media-src https://zwitjkrmzkvrektahuml.supabase.co blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.daycasion.com https://zwitjkrmzkvrektahuml.supabase.co 'self'; img-src https://api.daycasion.com https://zwitjkrmzkvrektahuml.supabase.co blob: data:; media-src https://api.daycasion.com https://zwitjkrmzkvrektahuml.supabase.co blob:; base-uri 'none'; form-action 'none'">
 <title>DayCasion Legacy</title>
 <!-- Frame guard: GitHub Pages can't send X-Frame-Options, so the page stays hidden unless it is the top window. -->
 <style id="dc-frame-guard">html { display: none !important; }</style>
@@ -96,7 +96,7 @@
   document.getElementById("dc-frame-guard").remove();
   const API = location.pathname.includes("/functions/v1/legacy-access")
     ? location.origin + "/functions/v1/legacy-access"
-    : "https://zwitjkrmzkvrektahuml.supabase.co/functions/v1/legacy-access";
+    : "https://api.daycasion.com/functions/v1/legacy-access";
   const $ = (id) => document.getElementById(id);
   // Memory downloads (each memory's files and text, and Download Everything Shared) are offered on computers only.
   // Phones: the browser says it is mobile, a phone user agent, or a touch screen whose short side is phone-sized
@@ -135,7 +135,7 @@
   // The executor confirms this address is theirs and enters their date of birth, so a mistyped date recorded by the
   // account owner is caught early. Only "matches / doesn't match" is recorded, never the date entered.
   function confirmView(confirmToken) {
-    const RECOVER = "https://zwitjkrmzkvrektahuml.supabase.co/functions/v1/legacy-recover";
+    const RECOVER = "https://api.daycasion.com/functions/v1/legacy-recover";
     const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const month = el("select", { "aria-label": "Month" }, el("option", { value: "", text: "Month" }), ...months.map((m, i) => el("option", { value: String(i + 1).padStart(2, "0"), text: m })));
     const day = el("input", { type: "number", min: "1", max: "31", placeholder: "Day", "aria-label": "Day", inputmode: "numeric" });
